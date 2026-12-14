@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Open Jira issue",
+  "overlay": { "kind": "dialog", "width": 440 },
+  "link_handlers": [{ "kind": "url", "pattern": "(?i)^https://[^/?#]+/(browse/[A-Z][A-Z0-9_]*-[0-9]+|.*[?&]selectedIssue=[A-Z][A-Z0-9_]*-[0-9]+)" }],
+  "palette": [{ "title": "Open Jira issue", "command": "mod.open", "args": { "name": "jira-issue" }, "words": "jira ticket issue key" }]
+}

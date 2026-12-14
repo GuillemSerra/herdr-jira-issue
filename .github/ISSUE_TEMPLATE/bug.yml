@@ -1,0 +1,40 @@
+name: Bug report
+description: The pane shows an error, a wrong page or no page.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste a token, a Jira site or a signed link. For a vulnerability, read SECURITY.md and use **Report a vulnerability** in the Security tab.
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "15.2"
+    validations:
+      required: true
+  - type: input
+    id: herdr
+    attributes:
+      label: Herdr version
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error line of the pane
+      description: Copy the line that the pane shows above the page, or the last lines of the plain Markdown.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: For example, "Cmd-click on a link, then press p".
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  viewer:
+    name: Viewer tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install zsh for the token command test
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+      - name: Run the viewer tests
+        working-directory: viewer
+        run: >
+          uv run --no-project --no-config --python ${{ matrix.python }}
+          --with 'rich>=14,<15' --with 'textual>=8,<9'
+          python3 -m unittest discover -s tests -t . -v
+
+  link-rules:
+    name: Link rule tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the key and URL rule tests
+        run: node --test jira-key.test.mjs

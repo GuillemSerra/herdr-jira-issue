@@ -1,0 +1,6 @@
+{
+  "site": "https://your-company.atlassian.net",
+  "email": "you@your-company.com",
+  "keychain_service": "herdr-jira",
+  "github_owner": "your-github-org"
+}

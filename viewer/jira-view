@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Show one Jira issue in the terminal and fetch it again at an interval. The jira-issue Herdr mod runs it in a pane.
+
+It is a Textual app that renders with Rich. When this Python has no Rich or Textual, it starts itself again through
+`uv run --with rich --with textual`, one time. Without uv, it prints Markdown through glow. The site, the account
+and the Keychain item come from settings.json in the mod folder."""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jira_view  # noqa: E402
+
+
+def main(argv=None) -> int:
+    jira_view.private_cache()
+    parser = argparse.ArgumentParser(prog="jira-view", description=__doc__)
+    parser.add_argument("key", nargs="?", help="the Jira key, for example ACME-330")
+    parser.add_argument("--interval", type=int, default=jira_view.DEFAULT_INTERVAL,
+                        help=f"seconds between redraws; the default is {jira_view.DEFAULT_INTERVAL}")
+    parser.add_argument("--once", action="store_true", help="print the issue one time, then exit")
+    parser.add_argument("--token-command", action="store_true",
+                        help="print the shell command that stores the Jira token in the Keychain, then exit")
+    args = parser.parse_args(argv)
+    if args.interval < 1:
+        parser.error("--interval must be 1 or more")
+    if not args.key and not args.token_command:
+        parser.error("the key is required")
+    try:
+        jira_view.configure(jira_view.load_settings())
+        if args.token_command:
+            print(jira_view.settings().add_token_command())
+            return 0
+        key = jira_view.normalize_key(args.key)
+    except jira_view.JiraViewError as exc:
+        print(exc.message, file=sys.stderr)
+        return 2
+    try:
+        import jira_rich
+        import jira_tui
+    except ImportError:
+        command = jira_view.rich_command([str(Path(__file__).resolve()), *sys.argv[1:]], os.environ)
+        if command:
+            os.execvpe(command[0], command, {**os.environ, jira_view.RICH_RESTART_ENV: "1"})
+        return jira_view.watch(key, interval=args.interval, once=args.once)
+    try:
+        if args.once:
+            return jira_rich.print_once(key, color=sys.stdout.isatty())
+        jira_tui.JiraApp(key, interval=args.interval, page_store=jira_view.PAGE_STORE).run()
+        return 0
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    code = main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # Python joins each worker thread at exit, and a worker can wait for a minute on gh or a download.
+    os._exit(code)
