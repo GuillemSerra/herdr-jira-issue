@@ -33,3 +33,4 @@ uv run --no-project --with 'rich>=14,<15' --with 'textual>=8,<9' --with fonttool
 | `RECIPE.md` | The brief to build this mod again from an empty folder. |
 | `scripts/demo/` | The script that draws every image, and its fictional data. |
 | `docs/` | The brand kit, the media, the demo fonts and the [reference](docs/reference.md). |
+| `LICENSE` | The MIT license. |

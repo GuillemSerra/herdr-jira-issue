@@ -162,3 +162,7 @@ The mod only reads. [SECURITY.md](SECURITY.md) lists the programs that it runs, 
 To run the tests or make the images again, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <sub>The GIFs come from `scripts/demo/render.py`, with fictional data.</sub>
+
+## License
+
+MIT. See [LICENSE](LICENSE). The demo fonts in `docs/demo/fonts/` keep their own licenses.
